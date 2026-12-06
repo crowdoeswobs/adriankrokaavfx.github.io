@@ -245,6 +245,33 @@ a:focus-visible,
 .rp-bar:hover .rp-knob,
 .rp-bar:focus-visible .rp-knob{ opacity: 1; }
 
+/* volume slider */
+.rp-vol{
+  flex: 0 0 auto;
+  position: relative;
+  width: 72px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.rp-vol::before{
+  content: "";
+  position: absolute; left: 0; right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.25);
+}
+.rp-vol-fill{
+  position: absolute; left: 0;
+  height: 4px; width: 100%;
+  border-radius: 2px;
+  background: var(--blue);
+}
+.rp-vol .rp-knob{ opacity: 0; }
+.rp-vol:hover .rp-knob,
+.rp-vol:focus-visible .rp-knob{ opacity: 1; }
+
 /* =========================================================
    CONTACT
 ========================================================= */
@@ -306,4 +333,5 @@ a:focus-visible,
 @media (max-width: 560px){
   .contact-sep{ display: none; }
   .contact-line{ flex-direction: column; gap: 8px; }
+  .rp-vol{ display: none; } /* phones use the system volume */
 }

@@ -83,10 +83,35 @@ updateTopbar();
     else if (e.key === 'ArrowLeft'){ video.currentTime -= 5; e.preventDefault(); }
   });
 
-  // Mute
-  const syncMute = () => player.classList.toggle('rp-muted', video.muted || video.volume === 0);
-  muteBtn.addEventListener('click', () => { video.muted = !video.muted; syncMute(); });
-  syncMute();
+  // Volume + mute
+  const volBar  = document.getElementById('rpVol');
+  const volFill = document.getElementById('rpVolFill');
+  const syncVolUI = () => {
+    const level = video.muted ? 0 : video.volume;
+    player.classList.toggle('rp-muted', level === 0);
+    if (volFill) volFill.style.width = (level * 100) + '%';
+  };
+  video.addEventListener('volumechange', syncVolUI);
+  muteBtn.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (!video.muted && video.volume === 0) video.volume = 1;
+  });
+  if (volBar){
+    const setVol = clientX => {
+      const r = volBar.getBoundingClientRect();
+      video.volume = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      video.muted = video.volume === 0;
+    };
+    let draggingVol = false;
+    volBar.addEventListener('pointerdown', e => { draggingVol = true; setVol(e.clientX); e.preventDefault(); });
+    window.addEventListener('pointermove', e => { if (draggingVol){ setVol(e.clientX); e.preventDefault(); } }, { passive: false });
+    window.addEventListener('pointerup', () => { draggingVol = false; });
+    volBar.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight'){ video.muted = false; video.volume = Math.min(1, video.volume + 0.1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft'){ video.volume = Math.max(0, video.volume - 0.1); e.preventDefault(); }
+    });
+  }
+  syncVolUI();
 
   // Fullscreen
   fsBtn.addEventListener('click', () => {
