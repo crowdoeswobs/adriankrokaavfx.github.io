@@ -71,9 +71,13 @@ updateTopbar();
     if (video.duration) video.currentTime = ratio * video.duration;
   };
   let scrubbing = false;
-  bar.addEventListener('pointerdown', e => { scrubbing = true; bar.setPointerCapture(e.pointerId); seekTo(e.clientX); });
-  bar.addEventListener('pointermove', e => { if (scrubbing) seekTo(e.clientX); });
-  bar.addEventListener('pointerup',   () => { scrubbing = false; });
+  const onScrubMove = e => { if (scrubbing){ seekTo(e.clientX); e.preventDefault(); } };
+  const endScrub = () => { scrubbing = false; };
+  bar.addEventListener('pointerdown', e => { scrubbing = true; seekTo(e.clientX); e.preventDefault(); });
+  // Track on window so dragging outside the bar still scrubs (more robust than pointer capture)
+  window.addEventListener('pointermove', onScrubMove, { passive: false });
+  window.addEventListener('pointerup', endScrub);
+  window.addEventListener('pointercancel', endScrub);
   bar.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight'){ video.currentTime += 5; e.preventDefault(); }
     else if (e.key === 'ArrowLeft'){ video.currentTime -= 5; e.preventDefault(); }
