@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -50,7 +50,7 @@
     </p>
     <p class="body-text">
       I've been fascinated by filmmaking from an early age, that has led me to
-      pursue visual effects. I'm currently studying VFX at Kristiania University College in
+      pursue visual effects. I'm currently studying VFX at Kristiania University of Applied Sciences in
       Oslo, Norway - building on several years of self-taught experience in Blender and Nuke.
     </p>
   </section>
@@ -58,19 +58,37 @@
   <!-- ============ SHOWREEL ============ -->
   <section class="section section--reel reveal">
     <h2 class="section-title">Showreel</h2>
-    <div class="reel-video">
-      <iframe
-        src="https://www.youtube.com/embed/269AqGknwv0?rel=0&modestbranding=1"
-        title="Adrian Krokå VFX Reel"
-        frameborder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-        loading="lazy">
-      </iframe>
+
+    <div class="reel-video" id="reelPlayer" data-state="paused">
+      <video id="reelVideo" poster="reel-poster.jpg" preload="metadata" playsinline>
+        <source src="reel.mp4" type="video/mp4">
+        Your browser doesn't support HTML5 video.
+      </video>
+
+      <button class="rp-bigplay" id="rpBigPlay" type="button" aria-label="Play showreel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+
+      <div class="rp-controls" id="rpControls">
+        <button class="rp-btn rp-playpause" id="rpPlay" type="button" aria-label="Play">
+          <svg class="rp-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="rp-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <span class="rp-time" id="rpCur">0:00</span>
+        <div class="rp-bar" id="rpBar" role="slider" aria-label="Seek" tabindex="0">
+          <div class="rp-buffered" id="rpBuf"></div>
+          <div class="rp-progress" id="rpProg"><span class="rp-knob"></span></div>
+        </div>
+        <span class="rp-time rp-dur" id="rpDur">0:00</span>
+        <button class="rp-btn rp-mute" id="rpMute" type="button" aria-label="Mute">
+          <svg class="rp-ico-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <svg class="rp-ico-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <button class="rp-btn rp-fs" id="rpFs" type="button" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
     </div>
-    <a class="reel-more" href="https://www.youtube.com/channel/UCQtGJx6lkC3n_W4DawD8rhA" target="_blank" rel="noopener">
-      More on YouTube ↗
-    </a>
   </section>
 
   <!-- ============ CONTACT ============ -->
@@ -89,6 +107,6 @@
 
 </main>
 
-<script src="script.js?v=2"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>

@@ -20,3 +20,87 @@ function updateTopbar(){
 }
 window.addEventListener('scroll', updateTopbar, { passive: true });
 updateTopbar();
+
+// ============ Custom showreel player ============
+(function(){
+  const player = document.getElementById('reelPlayer');
+  const video  = document.getElementById('reelVideo');
+  if (!player || !video) return;
+
+  const bigPlay = document.getElementById('rpBigPlay');
+  const playBtn = document.getElementById('rpPlay');
+  const muteBtn = document.getElementById('rpMute');
+  const fsBtn   = document.getElementById('rpFs');
+  const bar     = document.getElementById('rpBar');
+  const prog    = document.getElementById('rpProg');
+  const buf     = document.getElementById('rpBuf');
+  const curEl   = document.getElementById('rpCur');
+  const durEl   = document.getElementById('rpDur');
+
+  const fmt = t => {
+    if (!isFinite(t)) return '0:00';
+    t = Math.max(0, Math.floor(t));
+    const m = Math.floor(t / 60), s = t % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  };
+
+  const togglePlay = () => { video.paused ? video.play() : video.pause(); };
+
+  video.addEventListener('play',  () => player.dataset.state = 'playing');
+  video.addEventListener('pause', () => player.dataset.state = 'paused');
+  bigPlay.addEventListener('click', togglePlay);
+  playBtn.addEventListener('click', togglePlay);
+  video.addEventListener('click', togglePlay);
+
+  video.addEventListener('loadedmetadata', () => durEl.textContent = fmt(video.duration));
+  video.addEventListener('timeupdate', () => {
+    const pct = video.duration ? (video.currentTime / video.duration) * 100 : 0;
+    prog.style.width = pct + '%';
+    curEl.textContent = fmt(video.currentTime);
+  });
+  video.addEventListener('progress', () => {
+    if (video.buffered.length && video.duration){
+      buf.style.width = (video.buffered.end(video.buffered.length - 1) / video.duration) * 100 + '%';
+    }
+  });
+
+  // Seek
+  const seekTo = clientX => {
+    const r = bar.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    if (video.duration) video.currentTime = ratio * video.duration;
+  };
+  let scrubbing = false;
+  bar.addEventListener('pointerdown', e => { scrubbing = true; bar.setPointerCapture(e.pointerId); seekTo(e.clientX); });
+  bar.addEventListener('pointermove', e => { if (scrubbing) seekTo(e.clientX); });
+  bar.addEventListener('pointerup',   () => { scrubbing = false; });
+  bar.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight'){ video.currentTime += 5; e.preventDefault(); }
+    else if (e.key === 'ArrowLeft'){ video.currentTime -= 5; e.preventDefault(); }
+  });
+
+  // Mute
+  const syncMute = () => player.classList.toggle('rp-muted', video.muted || video.volume === 0);
+  muteBtn.addEventListener('click', () => { video.muted = !video.muted; syncMute(); });
+  syncMute();
+
+  // Fullscreen
+  fsBtn.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (player.requestFullscreen) player.requestFullscreen();
+    else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iOS
+  });
+
+  // Keep controls visible briefly after pointer activity
+  let hideTimer;
+  player.addEventListener('pointermove', () => {
+    player.classList.add('rp-active');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => player.classList.remove('rp-active'), 2200);
+  });
+
+  // Space toggles play when the player is focused/hovered
+  player.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'k'){ togglePlay(); e.preventDefault(); }
+  });
+})();
